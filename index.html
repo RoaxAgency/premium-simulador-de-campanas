@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Store · Estructura de Campañas Meta Ads</title>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg-card: #131a2b;
+  --bg-elevated: #1a2238;
+  --border: #243049;
+  --text: #e6edf7;
+  --text-dim: #8a96b0;
+  --text-muted: #5a6680;
+  --accent: #ff6b35;
+  --accent-2: #4a9eff;
+  --green: #2ea968;
+  --yellow: #f5b342;
+  --red: #e84545;
+  --purple: #8b5cf6;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px;
+  line-height: 1.5;
+}
+.container { max-width: 1400px; margin: 0 auto; }
+.header {
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header h1::before {
+  content: '';
+  width: 6px;
+  height: 28px;
+  background: var(--accent);
+  border-radius: 3px;
+}
+.header .subtitle { color: var(--text-dim); font-size: 14px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+.kpi {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+.kpi-value { font-size: 22px; font-weight: 700; color: var(--text); }
+.kpi-value.accent { color: var(--accent); }
+.kpi-value.success { color: var(--green); }
+
+.controls {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+.control-group { display: flex; flex-direction: column; gap: 6px; }
+.control-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.zone-filters { display: flex; gap: 8px; }
+.zone-btn {
+  padding: 8px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.zone-btn:hover { border-color: var(--accent-2); color: var(--text); }
+.zone-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+.expand-btn {
+  padding: 8px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+.expand-btn:hover { border-color: var(--accent-2); }
+
+.legend {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.legend-scale {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.legend-step {
+  width: 18px; height: 12px;
+  border-radius: 2px;
+}
+
+/* TREE */
+.campaigns { display: flex; flex-direction: column; gap: 16px; }
+
+.campaign {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.campaign:hover { border-color: var(--accent-2); }
+
+.campaign-header {
+  padding: 18px 22px;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  background: linear-gradient(90deg, rgba(255,107,53,0.06) 0%, transparent 50%);
+}
+.campaign-toggle {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-elevated);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: transform 0.2s;
+  color: var(--text-dim);
+}
+.campaign.expanded .campaign-toggle { transform: rotate(90deg); color: var(--accent); }
+
+.campaign-info { min-width: 0; }
+.campaign-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+.campaign-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.tag {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.tag-trafico { background: rgba(74,158,255,0.15); color: #4a9eff; }
+.tag-mensajes { background: rgba(46,169,104,0.15); color: #2ea968; }
+.tag-remarketing { background: rgba(139,92,246,0.15); color: #8b5cf6; }
+.tag-otro { background: rgba(138,150,176,0.15); color: var(--text-dim); }
+
+.campaign-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+  min-width: 540px;
+}
+.stat { text-align: right; }
+.stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-value { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.stat-value.spend { color: var(--accent); }
+.stat-value.conv { color: var(--green); }
+.stat-value.cpa { color: var(--yellow); }
+
+.campaign-body {
+  display: none;
+  padding: 0 22px 22px 60px;
+  border-top: 1px solid var(--border);
+}
+.campaign.expanded .campaign-body { display: block; }
+
+/* ADSETS */
+.adsets { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+.adset {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.adset.hidden { display: none; }
+
+.adset-header {
+  padding: 14px 18px;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+.adset-toggle {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  color: var(--text-dim);
+  transition: transform 0.2s;
+}
+.adset.expanded .adset-toggle { transform: rotate(90deg); color: var(--accent-2); }
+
+.adset-info { min-width: 0; }
+.adset-name { font-size: 13px; font-weight: 600; word-break: break-word; }
+.adset-zone-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.zone-Sur { background: rgba(255,107,53,0.15); color: var(--accent); }
+.zone-Norte { background: rgba(74,158,255,0.15); color: var(--accent-2); }
+.zone-Oeste { background: rgba(46,169,104,0.15); color: var(--green); }
+.zone-Este { background: rgba(245,179,66,0.15); color: var(--yellow); }
+.zone-default { background: rgba(138,150,176,0.15); color: var(--text-dim); }
+
+.adset-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  min-width: 380px;
+}
+
+.adset-body {
+  display: none;
+  padding: 0 18px 16px 50px;
+  border-top: 1px solid var(--border);
+}
+.adset.expanded .adset-body { display: block; }
+
+/* ADS */
+.ads { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.ad {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text-muted);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+.ad-name { font-size: 12px; font-weight: 500; word-break: break-word; }
+.ad-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  min-width: 380px;
+}
+.ad .stat-value { font-size: 12px; }
+.ad .stat-label { font-size: 9px; }
+
+/* SIMULADOR */
+.simulator {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.simulator-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.simulator-subtitle { font-size: 12px; color: var(--text-dim); margin-bottom: 18px; }
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.sim-controls { display: flex; flex-direction: column; gap: 18px; }
+.sim-row { display: flex; flex-direction: column; gap: 8px; }
+.sim-row label { font-size: 12px; color: var(--text-dim); }
+.sim-row input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 6px;
+  background: var(--bg-elevated);
+  border-radius: 3px;
+  outline: none;
+}
+.sim-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.sim-input-row { display: flex; gap: 10px; align-items: center; }
+.sim-input-row input[type="number"] {
+  flex: 1;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.sim-input-row input[type="number"]:focus { outline: none; border-color: var(--accent); }
+.sim-current { font-size: 11px; color: var(--text-muted); }
+
+.sim-results {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.sim-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sim-result-row:last-child { border-bottom: none; }
+.sim-result-label { font-size: 12px; color: var(--text-dim); }
+.sim-result-value { font-size: 18px; font-weight: 700; }
+.sim-result-value.big { font-size: 28px; color: var(--accent); }
+.sim-result-value.green { color: var(--green); }
+.delta {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+  font-weight: 600;
+}
+.delta.up { background: rgba(46,169,104,0.15); color: var(--green); }
+.delta.down { background: rgba(232,69,69,0.15); color: var(--red); }
+
+.section-title {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+@media (max-width: 900px) {
+  .campaign-header { grid-template-columns: auto 1fr; }
+  .campaign-stats, .adset-stats, .ad-stats { 
+    grid-column: 1 / -1; 
+    min-width: 0;
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 12px;
+  }
+  .ad { grid-template-columns: 1fr; }
+  .sim-grid { grid-template-columns: 1fr; }
+  .campaign-body { padding-left: 22px; }
+  .adset-body { padding-left: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>Premium Store · Estructura de Campañas Meta Ads</h1>
+  <div class="subtitle">Período analizado: 29 mar 2026 — 27 abr 2026 (30 días) · Moneda: ARS</div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Inversión total</div>
+      <div class="kpi-value accent" id="kpi-spend">$0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Conversaciones</div>
+      <div class="kpi-value success" id="kpi-conv">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CPA promedio</div>
+      <div class="kpi-value" id="kpi-cpa">$0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Presupuesto diario activo</div>
+      <div class="kpi-value" id="kpi-budget">$0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Campañas activas</div>
+      <div class="kpi-value" id="kpi-campaigns">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMULADOR -->
+<div class="simulator">
+  <div class="simulator-title">🎯 Simulador de proyección por presupuesto</div>
+  <div class="simulator-subtitle">Ajustá el presupuesto diario total y mirá cuántas conversaciones podrías esperar al CPA histórico actual.</div>
+  <div class="sim-grid">
+    <div class="sim-controls">
+      <div class="sim-row">
+        <label>Presupuesto diario total (ARS)</label>
+        <div class="sim-input-row">
+          <input type="number" id="sim-budget" min="10000" max="2000000" step="1000">
+        </div>
+        <input type="range" id="sim-budget-range" min="10000" max="1000000" step="5000">
+        <div class="sim-current" id="sim-current-text">Presupuesto actual: $0/día</div>
+      </div>
+      <div class="sim-row">
+        <label>CPA esperado (ARS) · ajustá si esperás mejorar/empeorar</label>
+        <div class="sim-input-row">
+          <input type="number" id="sim-cpa" min="100" max="50000" step="50">
+        </div>
+        <div class="sim-current" id="sim-current-cpa">CPA histórico: $0</div>
+      </div>
+      <div class="sim-row">
+        <label>Período de proyección (días)</label>
+        <div class="sim-input-row">
+          <input type="number" id="sim-days" value="30" min="1" max="365" step="1">
+        </div>
+      </div>
+    </div>
+    <div class="sim-results">
+      <div class="sim-result-row">
+        <span class="sim-result-label">Inversión proyectada</span>
+        <span class="sim-result-value" id="sim-total-spend">$0</span>
+      </div>
+      <div class="sim-result-row">
+        <span class="sim-result-label">Conversaciones esperadas</span>
+        <span class="sim-result-value big" id="sim-conversations">0 <span class="delta" id="sim-delta-conv"></span></span>
+      </div>
+      <div class="sim-result-row">
+        <span class="sim-result-label">Conversaciones por día</span>
+        <span class="sim-result-value green" id="sim-conv-per-day">0</span>
+      </div>
+      <div class="sim-result-row">
+        <span class="sim-result-label">Vs. histórico (mismo período)</span>
+        <span class="sim-result-value" id="sim-vs-historic" style="font-size: 14px;">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLES -->
+<div class="controls">
+  <div class="control-group">
+    <span class="control-label">Filtrar por zona</span>
+    <div class="zone-filters" id="zone-filters">
+      <button class="zone-btn active" data-zone="all">Todas</button>
+      <button class="zone-btn" data-zone="Sur">Sur</button>
+      <button class="zone-btn" data-zone="Oeste">Oeste</button>
+      <button class="zone-btn" data-zone="Norte">Norte</button>
+    </div>
+  </div>
+  <div class="control-group">
+    <span class="control-label">Vista</span>
+    <button class="expand-btn" id="expand-all">Expandir todo</button>
+  </div>
+  <div class="legend">
+    <span>Conversaciones:</span>
+    <span style="color: var(--text-muted); font-size: 11px;">menos</span>
+    <div class="legend-scale">
+      <div class="legend-step" style="background: #2a3450;"></div>
+      <div class="legend-step" style="background: #3d6b4a;"></div>
+      <div class="legend-step" style="background: #4a9b5e;"></div>
+      <div class="legend-step" style="background: #2ea968;"></div>
+      <div class="legend-step" style="background: #1d8f50;"></div>
+    </div>
+    <span style="color: var(--text-muted); font-size: 11px;">más</span>
+  </div>
+</div>
+
+<div class="section-title">Estructura jerárquica</div>
+<div class="campaigns" id="campaigns"></div>
+
+</div>
+
+<script>
+const DATA = [{"name": "TR-CBO-Alcance/Seguidores-15/01", "spend": 450593.06, "conversations": 232.0, "cpa": 1942.21146552, "ctr": 3.47196837, "cpm": 1599.14632805, "frequency": 1.69874601, "impressions": 281771.0, "budget": 15000.0, "budget_type": "Diario", "adsets": [{"name": "TR-ADV-Alcance/Seguidores-15/01", "spend": 450593.06, "conversations": 232.0, "cpa": 1942.21146552, "ctr": 3.47196837, "cpm": 1599.14632805, "frequency": 1.69874601, "impressions": 281771.0, "ads": [{"name": "TR-ADV-Revestimientos-15/01", "spend": 441799.36, "conversations": 229.0, "cpa": 1929.25484716, "ctr": 3.40789261, "cpm": 1590.03566608, "frequency": 1.69905525, "impressions": 277855.0}, {"name": "TR-ADV-Vanitory-15/01", "spend": 8793.7, "conversations": 3.0, "cpa": 2931.23333333, "ctr": 8.01838611, "cpm": 2245.58222676, "frequency": 1.17562294, "impressions": 3916.0}], "zone": "Sin zona"}], "type": "Tráfico"}, {"name": "MS-WP356-RMKT-ABRIL-16/04", "spend": 340329.37, "conversations": 168.0, "cpa": 2025.77005952, "ctr": 0.98836466, "cpm": 4351.4815241, "frequency": 2.8496994, "impressions": 78210.0, "budget": 30000.0, "budget_type": "Diario", "adsets": [{"name": "MS-RMKT-Vanitorys-16/04", "spend": 277558.82, "conversations": 154.0, "cpa": 1802.33, "ctr": 0.91829298, "cpm": 4495.24366345, "frequency": 2.58498702, "impressions": 61745.0, "ads": [{"name": "VID-RMKT-Vanitory 3-16/04", "spend": 229250.63, "conversations": 128.0, "cpa": 1791.02054688, "ctr": 0.67975691, "cpm": 4234.63860207, "frequency": 2.34542067, "impressions": 54137.0}, {"name": "CARR-RMKT-Vanitory 2 - 16/04", "spend": 43798.01, "conversations": 25.0, "cpa": 1751.9204, "ctr": 2.96343001, "cpm": 6903.84773014, "frequency": 1.97018634, "impressions": 6344.0}, {"name": "IMG-RMKT-Vanitory 1 - 16/04", "spend": 2424.77, "conversations": 1.0, "cpa": 2424.77, "ctr": 0.4491018, "cpm": 3629.89520958, "frequency": 1.44276458, "impressions": 668.0}, {"name": "IMG-RMKT- Combo Vanitory  Onix-16/04", "spend": 1085.22, "conversations": 0, "cpa": 0, "ctr": 1.07816712, "cpm": 2925.1212938, "frequency": 1.18152866, "impressions": 371.0}, {"name": "IMG-RMKT- Combo Vanitory Cadiz -16/04", "spend": 1000.19, "conversations": 0, "cpa": 0, "ctr": 1.77777778, "cpm": 4445.28888889, "frequency": 1.20967742, "impressions": 225.0}], "zone": "Sin zona"}, {"name": "MS-RMKT-Sanitarios - 16/04", "spend": 62770.55, "conversations": 14.0, "cpa": 4483.61071429, "ctr": 1.25113878, "cpm": 3812.36258731, "frequency": 2.27952374, "impressions": 16465.0, "ads": [{"name": "IMG-RMKT-Inodoro 1 - 16/04", "spend": 42844.94, "conversations": 7.0, "cpa": 6120.70571429, "ctr": 1.3290263, "cpm": 3954.3091832, "frequency": 1.99981543, "impressions": 10835.0}, {"name": "IMG-RMKT-Inodoro 2 - 16/04", "spend": 13154.39, "conversations": 7.0, "cpa": 1879.19857143, "ctr": 1.36919315, "cpm": 3216.23227384, "frequency": 1.52668906, "impressions": 4090.0}, {"name": "VID-RMKT- Combo Vanitory  Onix-16/04 - Copia", "spend": 4557.88, "conversations": 0, "cpa": 0, "ctr": 0.27624309, "cpm": 4196.94290976, "frequency": 1.67851623, "impressions": 1086.0}, {"name": "VID-RMKT- Combo Vanitory Cadiz -16/04 - Copia", "spend": 2213.34, "conversations": 0, "cpa": 0, "ctr": 0.66079295, "cpm": 4875.19823789, "frequency": 1.38414634, "impressions": 454.0}], "zone": "Sin zona"}], "type": "Remarketing"}, {"name": "MS-W356-COMBOS/VANITORY-ABRIL-16/04", "spend": 280075.67, "conversations": 214.0, "cpa": 1308.76481308, "ctr": 1.08976872, "cpm": 4391.62163857, "frequency": 1.66536101, "impressions": 63775.0, "budget": 26400.0, "budget_type": "Diario", "adsets": [{"name": "MS-COMBOS/VANITORYS-ZONA-SUR-16/04", "spend": 186338.42, "conversations": 129.0, "cpa": 1444.48387597, "ctr": 1.03344245, "cpm": 3986.95722875, "frequency": 1.60757404, "impressions": 46737.0, "ads": [{"name": "VID-VANITORY1-16/04", "spend": 161164.49, "conversations": 112.0, "cpa": 1438.96866071, "ctr": 0.75978095, "cpm": 3975.63989343, "frequency": 1.50374657, "impressions": 40538.0}, {"name": "CARR-VANITORYS-16/04", "spend": 18560.81, "conversations": 16.0, "cpa": 1160.050625, "ctr": 3.8126618, "cpm": 4368.2772417, "frequency": 1.59138577, "impressions": 4249.0}, {"name": "IMG-VANITORY1-16/04", "spend": 3260.59, "conversations": 1.0, "cpa": 3260.59, "ctr": 0.57915058, "cpm": 3147.28764479, "frequency": 1.28059333, "impressions": 1036.0}, {"name": "IMG-VANITORY2-16/04", "spend": 1925.93, "conversations": 0, "cpa": 0, "ctr": 0.59701493, "cpm": 2874.52238806, "frequency": 1.12227806, "impressions": 670.0}, {"name": "CARR-VANITORYS3-16/04", "spend": 1116.83, "conversations": 0, "cpa": 0, "ctr": 1.80722892, "cpm": 6727.89156627, "frequency": 1.1369863, "impressions": 166.0}, {"name": "CARR-VANITORYS2-16/04", "spend": 309.77, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 3971.41025641, "frequency": 1.05405405, "impressions": 78.0}], "zone": "Sur"}, {"name": "MS-COMBOS/VANITORYS-ZONA-OESTE-16/04", "spend": 71208.52, "conversations": 62.0, "cpa": 1148.52451613, "ctr": 1.22985257, "cpm": 5439.5019479, "frequency": 1.5657218, "impressions": 13091.0, "ads": [{"name": "VID-VANITORY1- 16/04", "spend": 66090.71, "conversations": 55.0, "cpa": 1201.64927273, "ctr": 1.10615816, "cpm": 5455.72973419, "frequency": 1.51330418, "impressions": 12114.0}, {"name": "CARR-VANITORYS-16/04", "spend": 2440.22, "conversations": 7.0, "cpa": 348.60285714, "ctr": 5.48628429, "cpm": 6085.33665835, "frequency": 1.17251462, "impressions": 401.0}, {"name": "IMG-VANITORY2-16/04", "spend": 1352.21, "conversations": 0, "cpa": 0, "ctr": 0.98039216, "cpm": 4418.9869281, "frequency": 1.1634981, "impressions": 306.0}, {"name": "IMG-VANITORY1-16/04", "spend": 784.04, "conversations": 0, "cpa": 0, "ctr": 1.03626943, "cpm": 4062.38341969, "frequency": 1.20625, "impressions": 193.0}, {"name": "CARR-VANITORYS3-16/04", "spend": 351.68, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 6394.18181818, "frequency": 1.14583333, "impressions": 55.0}, {"name": "CARR-VANITORYS2-16/04", "spend": 189.66, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 8620.90909091, "frequency": 1.1, "impressions": 22.0}], "zone": "Oeste"}, {"name": "MS-COMBOS/VANITORYS-ZONA-NORTE-16/04", "spend": 22528.73, "conversations": 23.0, "cpa": 979.51, "ctr": 1.2921206, "cpm": 5707.81099569, "frequency": 1.822253, "impressions": 3947.0, "ads": [{"name": "VID-VANITORY1-16/04", "spend": 21594.57, "conversations": 23.0, "cpa": 938.89434783, "ctr": 1.32708821, "cpm": 5619.19594067, "frequency": 1.81188119, "impressions": 3843.0}, {"name": "IMG-VANITORY1-16/04", "spend": 428.18, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 17127.2, "frequency": 1.25, "impressions": 25.0}, {"name": "CARR-VANITORYS-16/04", "spend": 309.38, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 8361.62162162, "frequency": 1.15625, "impressions": 37.0}, {"name": "CARR-VANITORYS3-16/04", "spend": 90.7, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 10077.77777778, "frequency": 1.125, "impressions": 9.0}, {"name": "IMG-VANITORY2-16/04", "spend": 62.79, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 3924.375, "frequency": 1.23076923, "impressions": 16.0}, {"name": "CARR-VANITORYS2-16/04", "spend": 43.11, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 2535.88235294, "frequency": 1.13333333, "impressions": 17.0}], "zone": "Norte"}], "type": "Mensajes"}, {"name": "MS-W052-COMBOS/VANITORY-ABRIL-16/04", "spend": 279293.85, "conversations": 200.0, "cpa": 1396.46925, "ctr": 1.15629628, "cpm": 4983.74136793, "frequency": 1.68144859, "impressions": 56041.0, "budget": 26400.0, "budget_type": "Diario", "adsets": [{"name": "MS-COMBOS/VANITORYS-ZONA-SUR-16/04", "spend": 200712.27, "conversations": 152.0, "cpa": 1320.47546053, "ctr": 0.98764329, "cpm": 4484.88972806, "frequency": 1.58631079, "impressions": 44753.0, "ads": [{"name": "VID-VANITORY1-16/04", "spend": 175120.21, "conversations": 133.0, "cpa": 1316.69330827, "ctr": 0.85597039, "cpm": 4408.75632537, "frequency": 1.4771113, "impressions": 39721.0}, {"name": "VID_Anuncio 1-16/03 - Copia", "spend": 13533.74, "conversations": 12.0, "cpa": 1127.81166667, "ctr": 1.15942029, "cpm": 6538.03864734, "frequency": 1.42365887, "impressions": 2070.0}, {"name": "CARR-VANITORYS-16/04", "spend": 8594.12, "conversations": 5.0, "cpa": 1718.824, "ctr": 2.97310052, "cpm": 4055.74327513, "frequency": 1.36357786, "impressions": 2119.0}, {"name": "IMG-VANITORY1-16/04", "spend": 1353.93, "conversations": 0, "cpa": 0, "ctr": 0.968523, "cpm": 3278.28087167, "frequency": 1.2005814, "impressions": 413.0}, {"name": "CARR-VANITORYS3-16/04", "spend": 882.86, "conversations": 1.0, "cpa": 882.86, "ctr": 1.73913043, "cpm": 7677.04347826, "frequency": 1.08490566, "impressions": 115.0}, {"name": "IMG-VANITORY2-16/04", "spend": 852.23, "conversations": 1.0, "cpa": 852.23, "ctr": 3.62903226, "cpm": 3436.41129032, "frequency": 1.14814815, "impressions": 248.0}, {"name": "CARR-VANITORYS2-16/04", "spend": 375.18, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 5599.70149254, "frequency": 1.11666667, "impressions": 67.0}], "zone": "Sur"}, {"name": "MS-COMBOS/VANITORYS-ZONA-OESTE-16/04", "spend": 70041.46, "conversations": 45.0, "cpa": 1556.47688889, "ctr": 1.78481901, "cpm": 7023.10839266, "frequency": 1.66299817, "impressions": 9973.0, "ads": [{"name": "VID-VANITORY1- 16/04", "spend": 30399.62, "conversations": 27.0, "cpa": 1125.91185185, "ctr": 0.98298677, "cpm": 5746.62003781, "frequency": 1.31854437, "impressions": 5290.0}, {"name": "CARR-VANITORYS-16/04", "spend": 19988.48, "conversations": 9.0, "cpa": 2220.94222222, "ctr": 4.16666667, "cpm": 8498.50340136, "frequency": 1.6945245, "impressions": 2352.0}, {"name": "VID_Anuncio 1-16/03 - Copia", "spend": 16983.53, "conversations": 9.0, "cpa": 1887.05888889, "ctr": 1.21150934, "cpm": 8573.21049975, "frequency": 1.46199262, "impressions": 1981.0}, {"name": "CARR-VANITORYS3-16/04", "spend": 1317.7, "conversations": 0, "cpa": 0, "ctr": 1.83486239, "cpm": 12088.99082569, "frequency": 1.1122449, "impressions": 109.0}, {"name": "CARR-VANITORYS2-16/04", "spend": 738.39, "conversations": 0, "cpa": 0, "ctr": 1.49253731, "cpm": 11020.74626866, "frequency": 1.13559322, "impressions": 67.0}, {"name": "IMG-VANITORY1-16/04", "spend": 349.96, "conversations": 0, "cpa": 0, "ctr": 0.93457944, "cpm": 3270.65420561, "frequency": 1.22988506, "impressions": 107.0}, {"name": "IMG-VANITORY2-16/04", "spend": 263.78, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 3937.01492537, "frequency": 1.046875, "impressions": 67.0}], "zone": "Oeste"}, {"name": "MS-COMBOS/VANITORYS-ZONA-NORTE-16/04", "spend": 8540.12, "conversations": 3.0, "cpa": 2846.70666667, "ctr": 2.12927757, "cpm": 6494.3878327, "frequency": 1.77702703, "impressions": 1315.0, "ads": [{"name": "VID_Anuncio 1-16/03 - Copia", "spend": 4405.83, "conversations": 1.0, "cpa": 4405.83, "ctr": 1.04166667, "cpm": 9178.8125, "frequency": 1.46788991, "impressions": 480.0}, {"name": "CARR-VANITORYS-16/04", "spend": 2909.05, "conversations": 2.0, "cpa": 1454.525, "ctr": 3.51493849, "cpm": 5112.5659051, "frequency": 1.74539877, "impressions": 569.0}, {"name": "VID-VANITORY1-16/04", "spend": 882.92, "conversations": 0, "cpa": 0, "ctr": 0.57803468, "cpm": 5103.58381503, "frequency": 1.16107383, "impressions": 173.0}, {"name": "IMG-VANITORY2-16/04", "spend": 123.0, "conversations": 0, "cpa": 0, "ctr": 5.26315789, "cpm": 3236.84210526, "frequency": 1.26666667, "impressions": 38.0}, {"name": "CARR-VANITORYS3-16/04", "spend": 116.8, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 6147.36842105, "frequency": 1.0, "impressions": 19.0}, {"name": "IMG-VANITORY1-16/04", "spend": 54.59, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 2373.47826087, "frequency": 1.04545455, "impressions": 23.0}, {"name": "CARR-VANITORYS2-16/04", "spend": 47.93, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 3686.92307692, "frequency": 1.0, "impressions": 13.0}], "zone": "Norte"}], "type": "Mensajes"}, {"name": "MS-W052-INODOROS-ABRIL-16/04", "spend": 250017.62, "conversations": 169.0, "cpa": 1479.39420118, "ctr": 0.95110895, "cpm": 5059.4467379, "frequency": 2.13616911, "impressions": 49416.0, "budget": 22000.0, "budget_type": "Diario", "adsets": [{"name": "MS-INODOROS-ZONA-SUR-16/04", "spend": 197065.39, "conversations": 120.0, "cpa": 1642.21158333, "ctr": 0.83761216, "cpm": 5110.35190084, "frequency": 2.29836691, "impressions": 38562.0, "ads": [{"name": "IMG-INODORO-SMART-16/04", "spend": 102613.64, "conversations": 46.0, "cpa": 2230.73130435, "ctr": 0.70918367, "cpm": 5235.38979592, "frequency": 2.07495236, "impressions": 19600.0}, {"name": "VID-INODORO-SMART-16/04", "spend": 68249.19, "conversations": 61.0, "cpa": 1118.83918033, "ctr": 0.92748061, "cpm": 5456.87934757, "frequency": 1.70395095, "impressions": 12507.0}, {"name": "IMG-INODORO1-16/04", "spend": 11248.77, "conversations": 6.0, "cpa": 1874.795, "ctr": 1.28078818, "cpm": 3694.1773399, "frequency": 1.55277919, "impressions": 3045.0}, {"name": "IMG-INODORO3-16/04", "spend": 9465.0, "conversations": 7.0, "cpa": 1352.14285714, "ctr": 0.58293588, "cpm": 5015.89825119, "frequency": 1.33829787, "impressions": 1887.0}, {"name": "IMG-INODORO2-16/04", "spend": 3923.69, "conversations": 0, "cpa": 0, "ctr": 1.24481328, "cpm": 3256.17427386, "frequency": 1.21105528, "impressions": 1205.0}, {"name": "VID-INODORO-JADE-16/04", "spend": 1565.1, "conversations": 0, "cpa": 0, "ctr": 0.94339623, "cpm": 4921.69811321, "frequency": 1.18656716, "impressions": 318.0}], "zone": "Sur"}, {"name": "MS-INODOROS-ZONA-OESTE-16/04", "spend": 40327.42, "conversations": 35.0, "cpa": 1152.212, "ctr": 1.28590314, "cpm": 4846.46316548, "frequency": 1.37628184, "impressions": 8321.0, "ads": [{"name": "IMG-INODORO1-16/04", "spend": 23889.66, "conversations": 19.0, "cpa": 1257.35052632, "ctr": 1.33868809, "cpm": 4568.68617326, "frequency": 1.3268206, "impressions": 5229.0}, {"name": "IMG-INODORO3-16/04", "spend": 7362.37, "conversations": 5.0, "cpa": 1472.474, "ctr": 0.85870414, "cpm": 5747.36143638, "frequency": 1.16986301, "impressions": 1281.0}, {"name": "VID-INODORO-SMART-16/04", "spend": 6033.5, "conversations": 10.0, "cpa": 603.35, "ctr": 1.29990715, "cpm": 5602.13556175, "frequency": 1.19269103, "impressions": 1077.0}, {"name": "IMG-INODORO-SMART-16/04", "spend": 1841.97, "conversations": 0, "cpa": 0, "ctr": 1.8957346, "cpm": 4364.85781991, "frequency": 1.39735099, "impressions": 422.0}, {"name": "IMG-INODORO2-16/04", "spend": 934.49, "conversations": 1.0, "cpa": 934.49, "ctr": 1.47058824, "cpm": 3435.625, "frequency": 1.10121457, "impressions": 272.0}, {"name": "VID-INODORO-JADE-16/04", "spend": 265.43, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 6635.75, "frequency": 1.08108108, "impressions": 40.0}], "zone": "Oeste"}, {"name": "MS-INODOROS-ZONA-NORTE-16/04", "spend": 12624.81, "conversations": 14.0, "cpa": 901.77214286, "ctr": 1.57915515, "cpm": 4984.13343861, "frequency": 1.57133995, "impressions": 2533.0, "ads": [{"name": "IMG-INODORO1-16/04", "spend": 7188.21, "conversations": 7.0, "cpa": 1026.88714286, "ctr": 1.70648464, "cpm": 4088.85665529, "frequency": 1.55163283, "impressions": 1758.0}, {"name": "VID-INODORO-SMART-16/04", "spend": 4118.52, "conversations": 5.0, "cpa": 823.704, "ctr": 0.96899225, "cpm": 7981.62790698, "frequency": 1.31632653, "impressions": 516.0}, {"name": "IMG-INODORO-SMART-16/04", "spend": 738.26, "conversations": 1.0, "cpa": 738.26, "ctr": 3.0075188, "cpm": 5550.82706767, "frequency": 1.30392157, "impressions": 133.0}, {"name": "IMG-INODORO3-16/04", "spend": 273.0, "conversations": 1.0, "cpa": 273.0, "ctr": 1.42857143, "cpm": 3900.0, "frequency": 1.04477612, "impressions": 70.0}, {"name": "IMG-INODORO2-16/04", "spend": 198.58, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 4316.95652174, "frequency": 1.12195122, "impressions": 46.0}, {"name": "VID-INODORO-JADE-16/04", "spend": 108.24, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 10824.0, "frequency": 1.25, "impressions": 10.0}], "zone": "Norte"}], "type": "Mensajes"}, {"name": "MS-W356-INODOROS-ABRIL-16/04", "spend": 248293.96, "conversations": 200.0, "cpa": 1241.4698, "ctr": 1.22669284, "cpm": 4061.0722931, "frequency": 2.36940009, "impressions": 61140.0, "budget": 22000.0, "budget_type": "Diario", "adsets": [{"name": "MS-INODOROS-ZONA-SUR-16/04", "spend": 157682.86, "conversations": 106.0, "cpa": 1487.57415094, "ctr": 1.11284567, "cpm": 3516.56690455, "frequency": 2.54065386, "impressions": 44840.0, "ads": [{"name": "IMG-INODORO1-16/04", "spend": 85629.86, "conversations": 56.0, "cpa": 1529.10464286, "ctr": 1.15134501, "cpm": 3042.88618031, "frequency": 2.18962029, "impressions": 28141.0}, {"name": "VID-INODORO-SMART-16/04", "spend": 40685.21, "conversations": 38.0, "cpa": 1070.66342105, "ctr": 0.9047421, "cpm": 4230.99105657, "frequency": 1.60722046, "impressions": 9616.0}, {"name": "IMG-INODORO-SMART-16/04", "spend": 17077.69, "conversations": 3.0, "cpa": 5692.56333333, "ctr": 1.43884892, "cpm": 4550.4103384, "frequency": 2.05081967, "impressions": 3753.0}, {"name": "IMG-INODORO3-16/04", "spend": 5571.22, "conversations": 5.0, "cpa": 1114.244, "ctr": 1.06732348, "cpm": 4574.07224959, "frequency": 1.12882298, "impressions": 1218.0}, {"name": "IMG-INODORO2-16/04", "spend": 5045.49, "conversations": 3.0, "cpa": 1681.83, "ctr": 1.09606705, "cpm": 3253.05609284, "frequency": 1.3510453, "impressions": 1551.0}, {"name": "VID-INODORO-JADE-16/04", "spend": 3673.39, "conversations": 1.0, "cpa": 3673.39, "ctr": 0.71301248, "cpm": 6547.93226381, "frequency": 1.31074766, "impressions": 561.0}], "zone": "Sur"}, {"name": "MS-INODOROS-ZONA-OESTE-16/04", "spend": 82914.9, "conversations": 84.0, "cpa": 987.08214286, "ctr": 1.55256642, "cpm": 5548.74523188, "frequency": 1.81215135, "impressions": 14943.0, "ads": [{"name": "VID-INODORO-SMART-16/04", "spend": 44887.68, "conversations": 49.0, "cpa": 916.07510204, "ctr": 1.356532, "cpm": 6618.64936597, "frequency": 1.53577899, "impressions": 6782.0}, {"name": "IMG-INODORO1-16/04", "spend": 17357.27, "conversations": 16.0, "cpa": 1084.829375, "ctr": 1.70861233, "cpm": 4007.68182868, "frequency": 1.54018492, "impressions": 4331.0}, {"name": "IMG-INODORO-SMART-16/04", "spend": 15018.99, "conversations": 10.0, "cpa": 1501.899, "ctr": 1.85251158, "cpm": 5350.54862843, "frequency": 1.48912467, "impressions": 2807.0}, {"name": "IMG-INODORO3-16/04", "spend": 3077.4, "conversations": 6.0, "cpa": 512.9, "ctr": 1.0373444, "cpm": 6384.6473029, "frequency": 1.09794989, "impressions": 482.0}, {"name": "IMG-INODORO2-16/04", "spend": 1481.26, "conversations": 3.0, "cpa": 493.75333333, "ctr": 2.10772834, "cpm": 3468.99297424, "frequency": 1.11197917, "impressions": 427.0}, {"name": "VID-INODORO-JADE-16/04", "spend": 1092.3, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 9581.57894737, "frequency": 1.14, "impressions": 114.0}], "zone": "Oeste"}, {"name": "MS-INODOROS-ZONA-NORTE-16/04", "spend": 7696.2, "conversations": 10.0, "cpa": 769.62, "ctr": 1.40014738, "cpm": 5671.48120855, "frequency": 1.68991283, "impressions": 1357.0, "ads": [{"name": "IMG-INODORO1-16/04", "spend": 3371.36, "conversations": 4.0, "cpa": 842.84, "ctr": 1.31752306, "cpm": 4441.84453228, "frequency": 1.518, "impressions": 759.0}, {"name": "VID-INODORO-SMART-16/04", "spend": 2053.54, "conversations": 5.0, "cpa": 410.708, "ctr": 2.35294118, "cpm": 8053.09803922, "frequency": 1.25615764, "impressions": 255.0}, {"name": "IMG-INODORO-SMART-16/04", "spend": 1550.5, "conversations": 1.0, "cpa": 1550.5, "ctr": 1.01522843, "cpm": 7870.55837563, "frequency": 1.58870968, "impressions": 197.0}, {"name": "IMG-INODORO2-16/04", "spend": 312.26, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 4003.33333333, "frequency": 1.23809524, "impressions": 78.0}, {"name": "IMG-INODORO3-16/04", "spend": 218.29, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 4454.89795918, "frequency": 1.08888889, "impressions": 49.0}, {"name": "VID-INODORO-JADE-16/04", "spend": 190.25, "conversations": 0, "cpa": 0, "ctr": 5.26315789, "cpm": 10013.15789474, "frequency": 1.1875, "impressions": 19.0}], "zone": "Norte"}], "type": "Mensajes"}, {"name": "TR-ABO-Zona  Sur-Alcance/Seguidores-22/01", "spend": 210325.42, "conversations": 196.0, "cpa": 1073.08887755, "ctr": 2.08167205, "cpm": 882.71884837, "frequency": 1.59335295, "impressions": 238270.0, "budget": 0, "budget_type": "", "adsets": [{"name": "TR-ABO-Zona Sur-Alcance/Seguidores-1-22/01", "spend": 210325.42, "conversations": 196.0, "cpa": 1073.08887755, "ctr": 2.08167205, "cpm": 882.71884837, "frequency": 1.59335295, "impressions": 238270.0, "ads": [{"name": "TR-VID-VanitoryNuevo-19/01", "spend": 210325.42, "conversations": 196.0, "cpa": 1073.08887755, "ctr": 2.08167205, "cpm": 882.71884837, "frequency": 1.59335295, "impressions": 238270.0}], "zone": "Sur"}], "type": "Tráfico"}, {"name": "MS-W316-REVESTIMIENTOS-ABRIL-16/04", "spend": 170191.14, "conversations": 316.0, "cpa": 538.57955696, "ctr": 1.06788449, "cpm": 2921.93695704, "frequency": 1.8957201, "impressions": 58246.0, "budget": 15000.0, "budget_type": "Diario", "adsets": [{"name": "MS-REVESTIMIENTOS-ZONA SUR-16/04", "spend": 100118.74, "conversations": 188.0, "cpa": 532.54648936, "ctr": 1.03255018, "cpm": 2764.10756191, "frequency": 1.78437361, "impressions": 36221.0, "ads": [{"name": "VID-REV2-16/04", "spend": 85235.21, "conversations": 165.0, "cpa": 516.5770303, "ctr": 0.90656859, "cpm": 2749.87772616, "frequency": 1.74115268, "impressions": 30996.0}, {"name": "IMG-REV1-16/04", "spend": 11224.19, "conversations": 15.0, "cpa": 748.27933333, "ctr": 1.85002467, "cpm": 2768.67044894, "frequency": 1.45096636, "impressions": 4054.0}, {"name": "IMG-ESPEJO1-16/04", "spend": 3625.66, "conversations": 8.0, "cpa": 453.2075, "ctr": 1.57068063, "cpm": 3163.7521815, "frequency": 1.30523918, "impressions": 1146.0}, {"name": "CARR-GRIFERIA-16/04", "spend": 33.68, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 1347.2, "frequency": 1.04166667, "impressions": 25.0}], "zone": "Sur"}, {"name": "MS-REVESTIMIENTOS-ZONA OESTE-16/04", "spend": 49858.31, "conversations": 98.0, "cpa": 508.75826531, "ctr": 1.19216003, "cpm": 3358.14036506, "frequency": 1.65999553, "impressions": 14847.0, "ads": [{"name": "VID-REV2-16/04", "spend": 46657.68, "conversations": 93.0, "cpa": 501.69548387, "ctr": 1.18113021, "cpm": 3299.92785911, "frequency": 1.65310417, "impressions": 14139.0}, {"name": "IMG-REV1-16/04", "spend": 2021.77, "conversations": 3.0, "cpa": 673.92333333, "ctr": 1.09689214, "cpm": 3696.10603291, "frequency": 1.3276699, "impressions": 547.0}, {"name": "IMG-ESPEJO1-16/04", "spend": 1176.28, "conversations": 2.0, "cpa": 588.14, "ctr": 2.56410256, "cpm": 7540.25641026, "frequency": 1.45794393, "impressions": 156.0}, {"name": "CARR-GRIFERIA-16/04", "spend": 2.58, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 516.0, "frequency": 1.0, "impressions": 5.0}], "zone": "Oeste"}, {"name": "MS-REVESTIMIENTOS-ZONA NORTE-16/04", "spend": 20214.09, "conversations": 30.0, "cpa": 673.803, "ctr": 0.98913346, "cpm": 2816.11730287, "frequency": 1.98123102, "impressions": 7178.0, "ads": [{"name": "VID-REV2-16/04", "spend": 19949.66, "conversations": 30.0, "cpa": 664.98866667, "ctr": 0.95532453, "cpm": 2802.70581624, "frequency": 1.98272981, "impressions": 7118.0}, {"name": "IMG-REV1-16/04", "spend": 177.89, "conversations": 0, "cpa": 0, "ctr": 4.54545455, "cpm": 4042.95454545, "frequency": 1.1, "impressions": 44.0}, {"name": "IMG-ESPEJO1-16/04", "spend": 86.54, "conversations": 0, "cpa": 0, "ctr": 6.25, "cpm": 5408.75, "frequency": 1.14285714, "impressions": 16.0}], "zone": "Norte"}], "type": "Mensajes"}, {"name": "MS-W052-REVESTIMIENTOS-ABRIL-16/04", "spend": 169653.3, "conversations": 295.0, "cpa": 575.0959322, "ctr": 0.98573527, "cpm": 2680.01990427, "frequency": 1.82613587, "impressions": 63303.0, "budget": 15000.0, "budget_type": "Diario", "adsets": [{"name": "MS-REVESTIMIENTOS-ZONA SUR-16/04", "spend": 126525.09, "conversations": 234.0, "cpa": 540.70551282, "ctr": 0.93654434, "cpm": 2418.29300459, "frequency": 1.77614828, "impressions": 52320.0, "ads": [{"name": "VID-REV2-16/04", "spend": 119492.29, "conversations": 222.0, "cpa": 538.25355856, "ctr": 0.88874719, "cpm": 2381.13086105, "frequency": 1.77607503, "impressions": 50183.0}, {"name": "IMG-REV1-16/04", "spend": 4673.57, "conversations": 7.0, "cpa": 667.65285714, "ctr": 1.86246418, "cpm": 3347.82951289, "frequency": 1.3194707, "impressions": 1396.0}, {"name": "IMG-ESPEJO1-16/04", "spend": 2334.1, "conversations": 5.0, "cpa": 466.82, "ctr": 2.52808989, "cpm": 3278.23033708, "frequency": 1.32096475, "impressions": 712.0}, {"name": "CARR-GRIFERIA-16/04", "spend": 25.13, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 866.55172414, "frequency": 1.11538462, "impressions": 29.0}], "zone": "Sur"}, {"name": "MS-REVESTIMIENTOS-ZONA OESTE-16/04", "spend": 40466.68, "conversations": 60.0, "cpa": 674.44466667, "ctr": 1.2097561, "cpm": 3947.96878049, "frequency": 1.96209801, "impressions": 10250.0, "ads": [{"name": "VID-REV2-16/04", "spend": 39492.35, "conversations": 60.0, "cpa": 658.20583333, "ctr": 1.14678899, "cpm": 3938.20801755, "frequency": 1.95935912, "impressions": 10028.0}, {"name": "IMG-REV1-16/04", "spend": 625.0, "conversations": 0, "cpa": 0, "ctr": 3.54609929, "cpm": 4432.62411348, "frequency": 1.128, "impressions": 141.0}, {"name": "IMG-ESPEJO1-16/04", "spend": 337.72, "conversations": 0, "cpa": 0, "ctr": 5.06329114, "cpm": 4274.93670886, "frequency": 1.29508197, "impressions": 79.0}, {"name": "CARR-GRIFERIA-16/04", "spend": 11.61, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 5805.0, "frequency": 1.0, "impressions": 2.0}], "zone": "Oeste"}, {"name": "MS-REVESTIMIENTOS-ZONA NORTE-16/04", "spend": 2661.53, "conversations": 1.0, "cpa": 2661.53, "ctr": 1.36425648, "cpm": 3631.0095498, "frequency": 1.35740741, "impressions": 733.0, "ads": [{"name": "VID-REV2-16/04", "spend": 2005.25, "conversations": 0, "cpa": 0, "ctr": 0.88652482, "cpm": 3555.40780142, "frequency": 1.33649289, "impressions": 564.0}, {"name": "IMG-REV1-16/04", "spend": 566.72, "conversations": 1.0, "cpa": 566.72, "ctr": 3.28947368, "cpm": 3728.42105263, "frequency": 1.38181818, "impressions": 152.0}, {"name": "IMG-ESPEJO1-16/04", "spend": 89.56, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 5268.23529412, "frequency": 1.13333333, "impressions": 17.0}], "zone": "Norte"}], "type": "Mensajes"}, {"name": "MS-CBO-Mayorista-16/04", "spend": 110430.92, "conversations": 219.0, "cpa": 504.25077626, "ctr": 1.20363616, "cpm": 3098.33679367, "frequency": 1.88144003, "impressions": 35642.0, "budget": 10000.0, "budget_type": "Diario", "adsets": [{"name": "MS-NC3-NC4 | Broad | ARG-Todo-16/04 - Copia", "spend": 110430.92, "conversations": 219.0, "cpa": 504.25077626, "ctr": 1.20363616, "cpm": 3098.33679367, "frequency": 1.88144003, "impressions": 35642.0, "ads": [{"name": "VID-ANUNCIO1-16/04", "spend": 110269.39, "conversations": 219.0, "cpa": 503.51319635, "ctr": 1.20424433, "cpm": 3095.36801033, "frequency": 1.88606523, "impressions": 35624.0}, {"name": "VID-ANUNCIO2-16/04", "spend": 161.53, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 8973.88888889, "frequency": 1.5, "impressions": 18.0}], "zone": "Sin zona"}], "type": "Mensajes"}, {"name": "TR-Visitas-Web-21/04", "spend": 96520.17, "conversations": 5.0, "cpa": 19304.034, "ctr": 4.98625115, "cpm": 1040.81705936, "frequency": 1.32248082, "impressions": 92735.0, "budget": 15000.0, "budget_type": "Diario", "adsets": [{"name": "TR-Visitas_Zona_Sur-21/04", "spend": 57210.59, "conversations": 2.0, "cpa": 28605.295, "ctr": 5.05536658, "cpm": 1035.14854889, "frequency": 1.24671223, "impressions": 55268.0, "ads": [{"name": "TR-Varillados_21/04", "spend": 38905.46, "conversations": 2.0, "cpa": 19452.73, "ctr": 5.20113998, "cpm": 1066.13668749, "frequency": 1.20770453, "impressions": 36492.0}, {"name": "TR-Vanitory2_21/04", "spend": 14723.14, "conversations": 0, "cpa": 0, "ctr": 4.58423532, "cpm": 937.42136763, "frequency": 1.0971708, "impressions": 15706.0}, {"name": "TR-Vanitory3_21/04", "spend": 1576.97, "conversations": 0, "cpa": 0, "ctr": 5.43624161, "cpm": 1058.36912752, "frequency": 1.05374823, "impressions": 1490.0}, {"name": "TR-Griferia_21/04", "spend": 1356.72, "conversations": 0, "cpa": 0, "ctr": 6.63366337, "cpm": 1343.28712871, "frequency": 1.07218684, "impressions": 1010.0}, {"name": "TR-Sanitarios_21/04", "spend": 603.99, "conversations": 0, "cpa": 0, "ctr": 4.33145009, "cpm": 1137.45762712, "frequency": 1.07489879, "impressions": 531.0}, {"name": "TR-Vanitory1_21/04", "spend": 44.31, "conversations": 0, "cpa": 0, "ctr": 12.82051282, "cpm": 1136.15384615, "frequency": 1.02631579, "impressions": 39.0}], "zone": "Sur"}, {"name": "TR-Visitas_Zona_Oeste-21/04", "spend": 36056.07, "conversations": 3.0, "cpa": 12018.69, "ctr": 4.88707562, "cpm": 1050.73786974, "frequency": 1.19041837, "impressions": 34315.0, "ads": [{"name": "TR-Vanitory2_21/04", "spend": 28602.45, "conversations": 3.0, "cpa": 9534.15, "ctr": 4.80579565, "cpm": 1025.80246028, "frequency": 1.18389096, "impressions": 27883.0}, {"name": "TR-Varillados_21/04", "spend": 4550.86, "conversations": 0, "cpa": 0, "ctr": 5.45156762, "cpm": 1064.77772578, "frequency": 1.0566131, "impressions": 4274.0}, {"name": "TR-Vanitory3_21/04", "spend": 1039.67, "conversations": 0, "cpa": 0, "ctr": 4.34782609, "cpm": 1221.70387779, "frequency": 1.05191595, "impressions": 851.0}, {"name": "TR-Griferia_21/04", "spend": 925.2, "conversations": 0, "cpa": 0, "ctr": 5.86264657, "cpm": 1549.74874372, "frequency": 1.02931034, "impressions": 597.0}, {"name": "TR-Sanitarios_21/04", "spend": 900.79, "conversations": 0, "cpa": 0, "ctr": 4.55882353, "cpm": 1324.69117647, "frequency": 1.05263158, "impressions": 680.0}, {"name": "TR-Vanitory1_21/04", "spend": 37.1, "conversations": 0, "cpa": 0, "ctr": 3.33333333, "cpm": 1236.66666667, "frequency": 1.03448276, "impressions": 30.0}], "zone": "Oeste"}, {"name": "TR-Visitas_Zona_Norte-21/04", "spend": 3253.51, "conversations": 0, "cpa": 0, "ctr": 4.85406091, "cpm": 1032.20494924, "frequency": 1.23656336, "impressions": 3152.0, "ads": [{"name": "TR-Vanitory2_21/04", "spend": 2547.82, "conversations": 0, "cpa": 0, "ctr": 4.78873239, "cpm": 1025.27967807, "frequency": 1.19701349, "impressions": 2485.0}, {"name": "TR-Varillados_21/04", "spend": 413.95, "conversations": 0, "cpa": 0, "ctr": 3.99061033, "cpm": 971.71361502, "frequency": 1.065, "impressions": 426.0}, {"name": "TR-Griferia_21/04", "spend": 160.08, "conversations": 0, "cpa": 0, "ctr": 6.60377358, "cpm": 1510.18867925, "frequency": 1.01923077, "impressions": 106.0}, {"name": "TR-Sanitarios_21/04", "spend": 66.84, "conversations": 0, "cpa": 0, "ctr": 11.29032258, "cpm": 1078.06451613, "frequency": 1.03333333, "impressions": 62.0}, {"name": "TR-Vanitory3_21/04", "spend": 62.45, "conversations": 0, "cpa": 0, "ctr": 4.22535211, "cpm": 879.57746479, "frequency": 1.05970149, "impressions": 71.0}, {"name": "TR-Vanitory1_21/04", "spend": 2.37, "conversations": 0, "cpa": 0, "ctr": 0, "cpm": 1185.0, "frequency": 1.0, "impressions": 2.0}], "zone": "Norte"}], "type": "Tráfico"}];
+const PERIOD_DAYS = 30;
+
+const fmt = n => '$' + Math.round(n).toLocaleString('es-AR');
+const fmtNum = n => Math.round(n).toLocaleString('es-AR');
+const fmtDec = (n, d=2) => n.toLocaleString('es-AR', {minimumFractionDigits: d, maximumFractionDigits: d});
+
+// Calcular escala de conversaciones
+const allConvs = [];
+DATA.forEach(c => {
+  c.adsets.forEach(a => {
+    a.ads.forEach(ad => allConvs.push(ad.conversations));
+  });
+});
+const maxConv = Math.max(...allConvs);
+
+function convColor(conv) {
+  if (conv === 0) return '#2a3450';
+  const ratio = conv / maxConv;
+  if (ratio < 0.05) return '#3d6b4a';
+  if (ratio < 0.15) return '#4a9b5e';
+  if (ratio < 0.4) return '#2ea968';
+  return '#1d8f50';
+}
+
+function typeTag(type) {
+  const cls = type === 'Tráfico' ? 'tag-trafico' : type === 'Mensajes' ? 'tag-mensajes' : type === 'Remarketing' ? 'tag-remarketing' : 'tag-otro';
+  return `<span class="tag ${cls}">${type}</span>`;
+}
+
+function zoneTag(zone) {
+  const cls = ['Sur','Norte','Oeste','Este'].includes(zone) ? `zone-${zone}` : 'zone-default';
+  return `<span class="adset-zone-tag ${cls}">📍 ${zone}</span>`;
+}
+
+function statBlock(label, value, cls='') {
+  return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value ${cls}">${value}</div></div>`;
+}
+
+function renderAd(ad) {
+  const color = convColor(ad.conversations);
+  return `
+    <div class="ad" style="border-left-color: ${color};">
+      <div class="ad-name">${ad.name}</div>
+      <div class="ad-stats">
+        ${statBlock('Gasto', fmt(ad.spend), 'spend')}
+        ${statBlock('Conv.', fmtNum(ad.conversations), 'conv')}
+        ${statBlock('CPA', ad.conversations > 0 ? fmt(ad.cpa) : '—', 'cpa')}
+        ${statBlock('CTR', ad.ctr > 0 ? fmtDec(ad.ctr) + '%' : '—')}
+      </div>
+    </div>
+  `;
+}
+
+function renderAdset(adset, idx) {
+  const adsHtml = adset.ads.map(renderAd).join('');
+  return `
+    <div class="adset" data-zone="${adset.zone}" data-adset-idx="${idx}">
+      <div class="adset-header" onclick="toggleAdset(this)">
+        <div class="adset-toggle">▶</div>
+        <div class="adset-info">
+          <div class="adset-name">${adset.name}</div>
+          ${zoneTag(adset.zone)}
+        </div>
+        <div class="adset-stats">
+          ${statBlock('Gasto', fmt(adset.spend), 'spend')}
+          ${statBlock('Conv.', fmtNum(adset.conversations), 'conv')}
+          ${statBlock('CPA', adset.conversations > 0 ? fmt(adset.cpa) : '—', 'cpa')}
+          ${statBlock('Anuncios', adset.ads.length)}
+        </div>
+      </div>
+      <div class="adset-body">
+        <div class="ads">${adsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCampaign(camp, idx) {
+  const adsetsHtml = camp.adsets.map((a, i) => renderAdset(a, i)).join('');
+  return `
+    <div class="campaign" data-campaign-idx="${idx}" data-type="${camp.type}">
+      <div class="campaign-header" onclick="toggleCampaign(this)">
+        <div class="campaign-toggle">▶</div>
+        <div class="campaign-info">
+          <div class="campaign-name">${camp.name}</div>
+          <div class="campaign-meta">
+            ${typeTag(camp.type)}
+            <span style="font-size: 11px; color: var(--text-muted);">Presupuesto ${camp.budget_type.toLowerCase()}: ${fmt(camp.budget)}/día</span>
+          </div>
+        </div>
+        <div class="campaign-stats">
+          ${statBlock('Gasto', fmt(camp.spend), 'spend')}
+          ${statBlock('Conv.', fmtNum(camp.conversations), 'conv')}
+          ${statBlock('CPA', camp.conversations > 0 ? fmt(camp.cpa) : '—', 'cpa')}
+          ${statBlock('CTR', camp.ctr > 0 ? fmtDec(camp.ctr) + '%' : '—')}
+          ${statBlock('Frec.', fmtDec(camp.frequency))}
+        </div>
+      </div>
+      <div class="campaign-body">
+        <div class="adsets">${adsetsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+// === RENDER PRINCIPAL ===
+const totalSpend = DATA.reduce((s,c) => s+c.spend, 0);
+const totalConv = DATA.reduce((s,c) => s+c.conversations, 0);
+const totalBudget = DATA.reduce((s,c) => s+c.budget, 0);
+const avgCpa = totalConv > 0 ? totalSpend/totalConv : 0;
+
+document.getElementById('kpi-spend').textContent = fmt(totalSpend);
+document.getElementById('kpi-conv').textContent = fmtNum(totalConv);
+document.getElementById('kpi-cpa').textContent = fmt(avgCpa);
+document.getElementById('kpi-budget').textContent = fmt(totalBudget);
+document.getElementById('kpi-campaigns').textContent = DATA.length;
+
+document.getElementById('campaigns').innerHTML = DATA.map(renderCampaign).join('');
+
+// === TOGGLES ===
+function toggleCampaign(el) {
+  el.parentElement.classList.toggle('expanded');
+}
+function toggleAdset(el) {
+  el.parentElement.classList.toggle('expanded');
+}
+
+// === FILTROS ZONA ===
+document.querySelectorAll('.zone-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const zone = btn.dataset.zone;
+    
+    document.querySelectorAll('.campaign').forEach(camp => {
+      const adsets = camp.querySelectorAll('.adset');
+      let visibleCount = 0;
+      adsets.forEach(adset => {
+        if (zone === 'all' || adset.dataset.zone === zone) {
+          adset.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          adset.classList.add('hidden');
+        }
+      });
+      // Si la campaña no tiene ningún adset de esa zona, ocultarla
+      if (visibleCount === 0 && zone !== 'all') {
+        camp.style.display = 'none';
+      } else {
+        camp.style.display = '';
+      }
+    });
+  });
+});
+
+// === EXPAND ALL ===
+let allExpanded = false;
+document.getElementById('expand-all').addEventListener('click', () => {
+  allExpanded = !allExpanded;
+  document.querySelectorAll('.campaign').forEach(c => c.classList.toggle('expanded', allExpanded));
+  document.querySelectorAll('.adset').forEach(a => a.classList.toggle('expanded', allExpanded));
+  document.getElementById('expand-all').textContent = allExpanded ? 'Colapsar todo' : 'Expandir todo';
+});
+
+// === SIMULADOR ===
+const simBudget = document.getElementById('sim-budget');
+const simBudgetRange = document.getElementById('sim-budget-range');
+const simCpa = document.getElementById('sim-cpa');
+const simDays = document.getElementById('sim-days');
+const simCurrentText = document.getElementById('sim-current-text');
+const simCurrentCpa = document.getElementById('sim-current-cpa');
+
+simBudget.value = Math.round(totalBudget);
+simBudgetRange.value = Math.min(Math.round(totalBudget), 1000000);
+simCpa.value = Math.round(avgCpa);
+simCurrentText.textContent = `Presupuesto actual: ${fmt(totalBudget)}/día`;
+simCurrentCpa.textContent = `CPA histórico: ${fmt(avgCpa)}`;
+
+function updateSimulator() {
+  const budget = parseFloat(simBudget.value) || 0;
+  const cpa = parseFloat(simCpa.value) || 1;
+  const days = parseInt(simDays.value) || 1;
+  
+  const totalProjSpend = budget * days;
+  const expectedConv = cpa > 0 ? totalProjSpend / cpa : 0;
+  const convPerDay = expectedConv / days;
+  
+  document.getElementById('sim-total-spend').textContent = fmt(totalProjSpend);
+  document.getElementById('sim-conversations').innerHTML = fmtNum(expectedConv) + ' <span class="delta" id="sim-delta-conv"></span>';
+  document.getElementById('sim-conv-per-day').textContent = fmtNum(convPerDay) + ' / día';
+  
+  // Comparar vs histórico (proporcional)
+  const historicConvForPeriod = (totalConv / PERIOD_DAYS) * days;
+  const diff = expectedConv - historicConvForPeriod;
+  const diffPct = historicConvForPeriod > 0 ? (diff / historicConvForPeriod) * 100 : 0;
+  
+  const vsEl = document.getElementById('sim-vs-historic');
+  const sign = diff >= 0 ? '+' : '';
+  const cls = diff >= 0 ? 'green' : '';
+  vsEl.innerHTML = `<span style="color: ${diff >= 0 ? 'var(--green)' : 'var(--red)'}">${sign}${fmtNum(diff)} conv (${sign}${fmtDec(diffPct,1)}%)</span>`;
+  
+  const deltaEl = document.getElementById('sim-delta-conv');
+  if (deltaEl) {
+    if (Math.abs(diffPct) > 1) {
+      deltaEl.textContent = sign + fmtDec(diffPct, 0) + '%';
+      deltaEl.className = 'delta ' + (diff >= 0 ? 'up' : 'down');
+    } else {
+      deltaEl.textContent = '';
+    }
+  }
+}
+
+simBudget.addEventListener('input', () => {
+  simBudgetRange.value = Math.min(parseFloat(simBudget.value) || 0, 1000000);
+  updateSimulator();
+});
+simBudgetRange.addEventListener('input', () => {
+  simBudget.value = simBudgetRange.value;
+  updateSimulator();
+});
+simCpa.addEventListener('input', updateSimulator);
+simDays.addEventListener('input', updateSimulator);
+
+updateSimulator();
+</script>
+</body>
+</html>
